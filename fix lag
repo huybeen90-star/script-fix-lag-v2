@@ -1,0 +1,40 @@
+local Players = game:GetService("Players")
+local Lighting = game:GetService("Lighting")
+local LocalPlayer = Players.LocalPlayer
+local Workspace = game:GetService("Workspace")
+
+Lighting.GlobalShadows = false
+Lighting.FogEnd = 1e10
+Lighting.Brightness = 0
+Lighting.OutdoorAmbient = Color3.new(1, 1, 1)
+
+pcall(function()
+    Workspace.Terrain:Clear()
+    Workspace.Terrain.WaterWaveSize = 0
+    Workspace.Terrain.WaterWaveSpeed = 0
+    Workspace.Terrain.WaterReflectance = 0
+    Workspace.Terrain.WaterTransparency = 0
+end)
+
+for _, obj in pairs(Workspace:GetDescendants()) do
+    if (obj:IsA("BasePart") or obj:IsA("UnionOperation") or obj:IsA("MeshPart")) then
+        local keep = false
+        local parentModel = obj:FindFirstAncestorOfClass("Model")
+        if parentModel and (Players:GetPlayerFromCharacter(parentModel) or parentModel:FindFirstChildOfClass("Humanoid")) then
+            keep = true
+        end
+        if not keep then
+            obj.Transparency = 1
+            obj.Material = Enum.Material.SmoothPlastic
+            if obj:IsA("MeshPart") then
+                obj.TextureID = ""
+            end
+        end
+    end
+    if obj:IsA("Decal") or obj:IsA("Texture") then
+        obj:Destroy()
+    end
+    if obj:IsA("ParticleEmitter") or obj:IsA("Trail") then
+        obj:Destroy()
+    end
+end
